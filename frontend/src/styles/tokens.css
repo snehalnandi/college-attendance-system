@@ -1,0 +1,87 @@
+:root {
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Light Mode — Crisp Academic Grid (Reference Theme) */
+  --bg-outer: #f3f4f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f6f7f9;
+  --bg-hover: #eef0f4;
+
+  --border-hairline: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --ink-primary: #111315;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
+
+  --cta-bg: #111315;
+  --cta-ink: #ffffff;
+  --cta-hover: #26292e;
+
+  /* Signature Matrix Cell Colors (Extracted from Reference Theme) */
+  --cell-present-bg: #fdf2f4;
+  --cell-present-ink: #374151;
+  --dot-present: #f0abfc;
+
+  --cell-late-bg: #fef9c3;
+  --cell-late-ink: #713f12;
+  --cell-late-bar: #eab308;
+  --dot-late: #facc15;
+
+  --cell-absent-bg: #fadbd8;
+  --cell-absent-ink: #7f1d1d;
+  --cell-absent-bar: #ef4444;
+  --dot-absent: #ef4444;
+
+  --cell-holiday-bg: #eff1f4;
+  --cell-holiday-ink: #4b5563;
+  --dot-holiday: #9ca3af;
+
+  --status-ok-bg: #ecfdf5;
+  --status-ok-ink: #047857;
+  --status-warn-bg: #fffbeb;
+  --status-warn-ink: #b45309;
+}
+
+[data-theme='dark'] {
+  --bg-outer: #090b0e;
+  --bg-surface: #12151b;
+  --bg-subtle: #1a1e26;
+  --bg-hover: #222731;
+
+  --border-hairline: #232934;
+  --border-strong: #323a49;
+
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #8b94a5;
+
+  --cta-bg: #f3f4f6;
+  --cta-ink: #111315;
+  --cta-hover: #e2e8f0;
+
+  --cell-present-bg: #23181c;
+  --cell-present-ink: #f3e8ec;
+  --dot-present: #f0abfc;
+
+  --cell-late-bg: #292412;
+  --cell-late-ink: #fef08a;
+  --cell-late-bar: #facc15;
+  --dot-late: #facc15;
+
+  --cell-absent-bg: #2e171a;
+  --cell-absent-ink: #fecaca;
+  --cell-absent-bar: #f87171;
+  --dot-absent: #f87171;
+
+  --cell-holiday-bg: #1c2028;
+  --cell-holiday-ink: #9ca3af;
+  --dot-holiday: #6b7280;
+
+  --status-ok-bg: #0f2922;
+  --status-ok-ink: #34d399;
+  --status-warn-bg: #2b2110;
+  --status-warn-ink: #fbbf24;
+}

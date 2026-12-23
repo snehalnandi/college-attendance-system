@@ -1,0 +1,31 @@
+# Dependencies & builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Private Learning Materials & Binary Docs
+study-guides/
+*.pdf
+*.pptx
+
+# Environment & Secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+*.secret
+
+# Backups & Sensitive Exports
+*.sql.gz
+*.sql.bak
+*.bak
+*credentials*.csv
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

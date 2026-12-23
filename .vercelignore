@@ -1,0 +1,14 @@
+# Keep private PDFs, backend code, DB configs, and docs out of Vercel static deploys
+backend/
+docs/
+study-guides/
+*.pdf
+*.pptx
+.env
+.env.*
+backend/.env
+*.sql
+*.sql.gz
+*.bak
+*credentials*.csv
+*.log
