@@ -18,6 +18,7 @@ Options -Indexes
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Route client-side React Router URLs (/admin/*, /student/*, /login) to index.html
+    # Route client-side React Router URLs only when a local index.html bundle exists
+    RewriteCond %{DOCUMENT_ROOT}/index.html -f
     RewriteRule ^ index.html [L]
 </IfModule>

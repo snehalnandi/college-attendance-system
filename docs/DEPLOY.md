@@ -40,15 +40,21 @@ Confirm `.env`, `backend/.env`, `study-guides/`, and `*.pdf` files do **not** ap
 
 ---
 
-## 3. Deploy the PHP Backend & Run Migrations
+## 3. Deploy the PHP Backend & Run Migrations (Railway Quick Steps)
 
-1. Provision a MySQL 8.0 database on your chosen PHP host.
-2. Upload only the `backend/` folder (`backend/public` must be the web document root — do **not** expose `backend/src`, `backend/sql`, or `backend/.env` publicly).
-3. Configure your production PHP environment variables (`APP_ENV=production`, `DB_*`, `APP_SECRET`).
-4. Run SQL migrations `001_schema.sql`, `002_seed_curriculum.sql`, `003_totp_challenges.sql`, `004_college_entry_exit.sql`, and `005_login_rate_limits.sql` against your production MySQL database.
-5. Create your production Teacher/Admin account with a strong unique password (do **not** run `--seed-demo` in production).
-6. Ensure your reverse proxy / web server forwards `X-Forwarded-Proto: https` when terminating TLS so `Session::start()` marks `CAMPUSATTEND_SID` cookies with the `Secure` attribute.
-7. Verify the live backend health endpoint:
+`backend/` includes a production `Dockerfile` (PHP 8.4 + Apache + `pdo_mysql`), auto-migration script (`backend/scripts/deploy_init.php`), and automatic support for Railway's `MYSQLHOST` / `MYSQL*` variables alongside standard `DB_*` variables.
+
+1. Sign in to [Railway](https://railway.com) with GitHub -> **New Project** -> add a **MySQL** database service.
+2. Click **+ New** -> **GitHub Repo** -> pick `snehalnandi/college-attendance-system`.
+3. Under the backend service **Settings**:
+   - Set **Root Directory** to `backend`.
+   - Under **Networking**, click **Generate Domain** to get your HTTPS URL (for example `https://your-backend.up.railway.app`).
+4. Under the backend service **Variables**, add:
+   - Reference variables from your MySQL service (`DB_HOST=${{MySQL.MYSQLHOST}}`, `DB_PORT=${{MySQL.MYSQLPORT}}`, `DB_NAME=${{MySQL.MYSQLDATABASE}}`, `DB_USER=${{MySQL.MYSQLUSER}}`, `DB_PASS=${{MySQL.MYSQLPASSWORD}}` — or link MySQL directly so `MYSQLHOST` etc. are exposed automatically).
+   - `APP_ENV=production`
+   - `APP_SECRET` (a strong 64-character random hex string)
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (min 8 chars), `ADMIN_NAME` (used once by `deploy_init.php` on first boot to seed your initial Admin account if none exists).
+5. On boot, `deploy_init.php` automatically runs `001`–`005` SQL migrations against your cloud database and creates your initial Admin login. Verify the live backend health endpoint:
    ```text
    https://YOUR-PHP-BACKEND-DOMAIN/api/health.php
    ```

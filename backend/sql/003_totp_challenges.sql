@@ -4,7 +4,7 @@ USE `campus_attend`;
 -- 1. Per-session 20-byte TOTP secret (stored hex server-side only; never exposed to students)
 SET @has_totp_col := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
-  WHERE TABLE_SCHEMA = 'campus_attend'
+  WHERE TABLE_SCHEMA = DATABASE()
     AND TABLE_NAME = 'session_qr_tokens'
     AND COLUMN_NAME = 'totp_secret_hex'
 );
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS `attendance_otp_challenges` (
 -- 3. Toggle in system_settings (default enabled = 1)
 SET @has_totp_setting := (
   SELECT COUNT(*) FROM information_schema.COLUMNS
-  WHERE TABLE_SCHEMA = 'campus_attend'
+  WHERE TABLE_SCHEMA = DATABASE()
     AND TABLE_NAME = 'system_settings'
     AND COLUMN_NAME = 'require_totp_on_punch'
 );

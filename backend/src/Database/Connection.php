@@ -10,6 +10,7 @@ use PDOException;
 
 /**
  * PDO MySQL 8.0 singleton connector with native prepared statements enabled.
+ * Supports both local backend/.env configuration and cloud environment variables (e.g. Railway MySQL).
  */
 final class Connection
 {
@@ -17,7 +18,11 @@ final class Connection
 
     public static function isConfigured(string $envPath): bool
     {
-        return is_file($envPath);
+        if (is_file($envPath)) {
+            return true;
+        }
+        $creds = self::resolveCredentials();
+        return $creds['from_env'] && $creds['host'] !== '' && $creds['name'] !== '' && $creds['user'] !== '';
     }
 
     public static function get(): PDO
@@ -26,25 +31,89 @@ final class Connection
             return self::$pdo;
         }
 
-        $host = Env::get('DB_HOST', '127.0.0.1');
-        $port = Env::get('DB_PORT', '3306');
-        $name = Env::get('DB_NAME', 'campus_attend');
-        $user = Env::get('DB_USER', 'root');
-        $pass = Env::get('DB_PASS', '');
+        $creds = self::resolveCredentials();
+        $dsn = sprintf(
+            'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
+            $creds['host'],
+            $creds['port'],
+            $creds['name']
+        );
 
-        $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
-
-        self::$pdo = new PDO($dsn, $user, $pass, [
+        self::$pdo = new PDO($dsn, $creds['user'], $creds['pass'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             // Force MySQL to prepare statements natively (stronger SQL injection protection)
             PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true,
         ]);
 
         // Keep SQL NOW() and UNIX_TIMESTAMP() aligned with PHP Asia/Kolkata (+05:30).
         self::$pdo->exec("SET time_zone = '+05:30'");
 
         return self::$pdo;
+    }
+
+    /**
+     * Resolves MySQL connection credentials from DB_* env vars, Railway MYSQL* vars, MYSQL_URL, or local defaults.
+     *
+     * @return array{host: string, port: string, name: string, user: string, pass: string, from_env: bool}
+     */
+    public static function resolveCredentials(): array
+    {
+        $dbHost = Env::get('DB_HOST');
+        $dbPort = Env::get('DB_PORT');
+        $dbName = Env::get('DB_NAME');
+        $dbUser = Env::get('DB_USER');
+        $dbPass = Env::get('DB_PASS');
+
+        if ($dbHost !== '' || $dbName !== '' || $dbUser !== '') {
+            return [
+                'host' => $dbHost !== '' ? $dbHost : '127.0.0.1',
+                'port' => $dbPort !== '' ? $dbPort : '3306',
+                'name' => $dbName !== '' ? $dbName : 'campus_attend',
+                'user' => $dbUser !== '' ? $dbUser : 'root',
+                'pass' => $dbPass,
+                'from_env' => true,
+            ];
+        }
+
+        $mysqlHost = Env::get('MYSQLHOST');
+        $mysqlName = Env::get('MYSQLDATABASE');
+        $mysqlUser = Env::get('MYSQLUSER');
+        if ($mysqlHost !== '' || $mysqlName !== '' || $mysqlUser !== '') {
+            return [
+                'host' => $mysqlHost !== '' ? $mysqlHost : '127.0.0.1',
+                'port' => Env::get('MYSQLPORT', '3306'),
+                'name' => $mysqlName !== '' ? $mysqlName : 'railway',
+                'user' => $mysqlUser !== '' ? $mysqlUser : 'root',
+                'pass' => Env::get('MYSQLPASSWORD', ''),
+                'from_env' => true,
+            ];
+        }
+
+        $mysqlUrl = Env::get('MYSQL_URL') ?: Env::get('DATABASE_URL');
+        if ($mysqlUrl !== '' && str_starts_with(strtolower($mysqlUrl), 'mysql://')) {
+            $parsed = parse_url($mysqlUrl);
+            if (is_array($parsed) && isset($parsed['host'])) {
+                return [
+                    'host' => (string) $parsed['host'],
+                    'port' => isset($parsed['port']) ? (string) $parsed['port'] : '3306',
+                    'name' => isset($parsed['path']) ? ltrim((string) $parsed['path'], '/') : 'railway',
+                    'user' => isset($parsed['user']) ? urldecode((string) $parsed['user']) : 'root',
+                    'pass' => isset($parsed['pass']) ? urldecode((string) $parsed['pass']) : '',
+                    'from_env' => true,
+                ];
+            }
+        }
+
+        return [
+            'host' => '127.0.0.1',
+            'port' => '3306',
+            'name' => 'campus_attend',
+            'user' => 'root',
+            'pass' => '',
+            'from_env' => false,
+        ];
     }
 
     /**
@@ -58,7 +127,7 @@ final class Connection
             return [
                 'configured' => false,
                 'connected' => false,
-                'detail' => 'backend/.env not yet created (expected in Module 1 after MySQL password confirmation).',
+                'detail' => 'Database environment is not configured yet.',
             ];
         }
 
